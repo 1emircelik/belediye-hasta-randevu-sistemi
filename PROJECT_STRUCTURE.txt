@@ -1,0 +1,19 @@
+# hasta_randevu/
+# ├── config/
+# │   ├── __init__.py
+# │   └── settings.py          ← Ortam değişkenleri & ayarlar
+# ├── database/
+# │   ├── __init__.py
+# │   └── connection.py        ← Bağlantı havuzu (Connection Pool)
+# ├── models/
+# │   ├── __init__.py
+# │   └── patient.py           ← Pydantic veri modelleri
+# ├── repositories/
+# │   ├── __init__.py
+# │   └── patient_repository.py ← Ham SQL / veri erişim katmanı
+# ├── services/
+# │   ├── __init__.py
+# │   └── patient_service.py   ← İş mantığı katmanı
+# ├── exceptions.py            ← Özel hata sınıfları
+# ├── requirements.txt
+# └── main.py                  ← Kullanım örneği

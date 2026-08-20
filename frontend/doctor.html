@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hekim Paneli — Sağlık İşleri Müdürlüğü</title>
+  <meta name="description" content="Belediye Sağlık İşleri Müdürlüğü Hekim Yönetim Paneli — Günlük randevularınızı yönetin, muayene notlarını kaydedin." />
+  <meta name="robots" content="noindex" />
+
+  <!-- Fonts & Styles -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <link rel="stylesheet" href="css/doctor.css" />
+</head>
+
+<body class="doctor-page" id="doctor-app" style="display:none">
+
+  <!-- ── Animated Background ─────────────────────────── -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+  </div>
+
+  <!-- ── Toast Container ──────────────────────────────── -->
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ══ DOKTOR GİRİŞ EKRANI ════════════════════════════ -->
+  <div id="doctor-login-screen" style="
+    display:none; position:fixed; inset:0; z-index:1000;
+    align-items:center; justify-content:center; padding:var(--s-6);
+    background:var(--c-bg);
+  ">
+    <div style="
+      background:var(--c-surface); border:1px solid var(--c-border-md);
+      border-radius:var(--r-2xl); padding:var(--s-10) var(--s-8);
+      width:100%; max-width:420px;
+      box-shadow:var(--shadow-lg), 0 0 80px rgba(139,92,246,0.12);
+      animation:loginSlideUp 0.4s var(--ease) both;
+    ">
+      <!-- Logo -->
+      <div style="text-align:center;margin-bottom:var(--s-6)">
+        <div style="
+          width:64px;height:64px;border-radius:var(--r-xl);
+          background:rgba(139,92,246,0.12); border:1px solid rgba(139,92,246,0.3);
+          display:flex;align-items:center;justify-content:center;
+          font-size:2rem;margin:0 auto var(--s-4);
+        "><svg class="icon icon-2xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#8b5cf6"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg></div>
+        <h1 style="font-size:1.4rem;font-weight:700;color:var(--c-text);margin-bottom:var(--s-2)">Doktor Girişi</h1>
+        <p style="font-size:0.85rem;color:var(--c-text-2);line-height:1.5">
+          Doktor panelinize erişmek için hekim hesabınızla giriş yapın.
+        </p>
+      </div>
+
+      <!-- Demo Chips -->
+      <div style="margin-bottom:var(--s-2);font-size:0.72rem;color:var(--c-text-3);font-weight:600;text-transform:uppercase;letter-spacing:0.07em">
+        Hızlı Test
+      </div>
+      <div style="display:flex;gap:var(--s-2);flex-wrap:wrap;margin-bottom:var(--s-5)">
+        <button id="chip-zeynep" type="button" onclick="DoctorPortal.fillDemo('zeynep')" style="
+          display:inline-flex;align-items:center;gap:5px;padding:5px 12px;
+          border-radius:var(--r-full);font-size:0.75rem;font-weight:600;cursor:pointer;
+          border:1px solid rgba(139,92,246,0.3);background:rgba(139,92,246,0.08);color:#8b5cf6;
+          transition:all var(--t-1);font-family:inherit;
+        "
+        onmouseover="this.style.background='rgba(139,92,246,0.18)'"
+        onmouseout="this.style.background='rgba(139,92,246,0.08)'">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg> Uzm. Dr. Zeynep Güler
+        </button>
+        <button id="chip-hakan" type="button" onclick="DoctorPortal.fillDemo('hakan')" style="
+          display:inline-flex;align-items:center;gap:5px;padding:5px 12px;
+          border-radius:var(--r-full);font-size:0.75rem;font-weight:600;cursor:pointer;
+          border:1px solid rgba(0,212,255,0.3);background:rgba(0,212,255,0.08);color:#00d4ff;
+          transition:all var(--t-1);font-family:inherit;
+        "
+        onmouseover="this.style.background='rgba(0,212,255,0.18)'"
+        onmouseout="this.style.background='rgba(0,212,255,0.08)'">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg> Uzm. Dt. Hakan Demir
+        </button>
+      </div>
+
+      <!-- Error -->
+      <div id="doctor-login-error" style="
+        display:none;background:rgba(244,63,94,0.10);border:1px solid rgba(244,63,94,0.25);
+        border-radius:var(--r-lg);padding:var(--s-3) var(--s-4);
+        font-size:0.85rem;color:#f43f5e;margin-bottom:var(--s-4);
+      "></div>
+
+      <!-- Form -->
+      <form id="doctor-login-form" onsubmit="return DoctorPortal.submitLogin(event)">
+        <div style="margin-bottom:var(--s-4)">
+          <label style="display:block;font-size:0.78rem;font-weight:600;color:var(--c-text-2);
+                        margin-bottom:var(--s-2);text-transform:uppercase;letter-spacing:0.06em"
+                 for="doc-login-identity">E-posta</label>
+          <input id="doc-login-identity" type="email" placeholder="zeynep.guler@belediye-saglik.gov.tr"
+                 autocomplete="email" required style="
+            width:100%;background:var(--c-bg-3);border:1px solid var(--c-border);
+            border-radius:var(--r-lg);padding:var(--s-3) var(--s-4);color:var(--c-text);
+            font-size:0.9rem;font-family:inherit;transition:border-color var(--t-1);
+          "
+          onfocus="this.style.borderColor='#8b5cf6';this.style.boxShadow='0 0 0 3px rgba(139,92,246,0.08)'"
+          onblur="this.style.borderColor='';this.style.boxShadow=''" />
+        </div>
+        <div style="margin-bottom:var(--s-5)">
+          <label style="display:block;font-size:0.78rem;font-weight:600;color:var(--c-text-2);
+                        margin-bottom:var(--s-2);text-transform:uppercase;letter-spacing:0.06em"
+                 for="doc-login-password">Şifre</label>
+          <input id="doc-login-password" type="password" placeholder="••••••••"
+                 autocomplete="current-password" required style="
+            width:100%;background:var(--c-bg-3);border:1px solid var(--c-border);
+            border-radius:var(--r-lg);padding:var(--s-3) var(--s-4);color:var(--c-text);
+            font-size:0.9rem;font-family:inherit;transition:border-color var(--t-1);
+          "
+          onfocus="this.style.borderColor='#8b5cf6';this.style.boxShadow='0 0 0 3px rgba(139,92,246,0.08)'"
+          onblur="this.style.borderColor='';this.style.boxShadow=''" />
+        </div>
+
+        <button type="submit" id="doc-login-submit" style="
+          width:100%;padding:var(--s-4);background:linear-gradient(135deg,#8b5cf6,#a78bfa);
+          border:none;border-radius:var(--r-lg);color:#fff;font-size:1rem;font-weight:700;
+          cursor:pointer;font-family:inherit;transition:opacity var(--t-1),transform var(--t-1);
+          box-shadow:0 4px 24px rgba(139,92,246,0.35);
+        "
+        onmouseover="this.style.opacity='0.88';this.style.transform='translateY(-1px)'"
+        onmouseout="this.style.opacity='1';this.style.transform=''">
+          <span id="doc-login-label">Giriş Yap</span>
+        </button>
+      </form>
+
+      <!-- Back link -->
+      <div style="margin-top:var(--s-6);text-align:center">
+        <a href="/" style="color:var(--c-text-3);font-size:0.8rem;text-decoration:none;transition:color var(--t-1)"
+           onmouseover="this.style.color='#8b5cf6'" onmouseout="this.style.color='var(--c-text-3)'">
+          ← Ana Sayfaya Dön
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ 403 YETKİSİZ ERİŞİM EKRANI ════════════════════ -->
+  <div id="doctor-403-screen" style="
+    display:none; position:fixed; inset:0; z-index:999;
+    flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:var(--s-8); gap:var(--s-5);
+    background:var(--c-bg);
+  ">
+    <div style="animation:shake403 0.5s ease both; color:#f43f5e"><svg class="icon icon-2xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:4rem;height:4rem"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+    <h1 style="font-size:1.8rem;font-weight:700;color:#f43f5e">403 — Yetkisiz Erişim</h1>
+    <p style="color:var(--c-text-2);max-width:400px;line-height:1.6">
+      Bu panel yalnızca <strong>doktor</strong> hesaplarına açıktır.
+      Lütfen hekim hesabınızla giriş yapın.
+    </p>
+    <div style="display:flex;gap:var(--s-3);flex-wrap:wrap;justify-content:center;margin-top:var(--s-2)">
+      <button onclick="DoctorPortal.showLogin()" style="
+        display:inline-flex;align-items:center;gap:var(--s-2);padding:var(--s-3) var(--s-6);
+        background:linear-gradient(135deg,#8b5cf6,#a78bfa);border:none;border-radius:var(--r-lg);
+        color:#fff;font-size:0.9rem;font-weight:600;cursor:pointer;font-family:inherit;
+      "><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg> Doktor Girişi Yap</button>
+      <a href="/" style="
+        display:inline-flex;align-items:center;padding:var(--s-3) var(--s-6);
+        border:1px solid var(--c-border-md);border-radius:var(--r-lg);
+        color:var(--c-text-2);font-size:0.9rem;font-weight:600;text-decoration:none;
+      ">← Ana Sayfa</a>
+    </div>
+  </div>
+
+  <!-- ══ DOKTOR PANELİ (gizli — JS ile gösterilir) ══════ -->
+  <div id="doctor-panel" style="display:none; position:relative; z-index:1">
+
+    <!-- ── Doctor Header ─────────────────────────────── -->
+    <header class="doctor-header" role="banner">
+      <!-- Left: Logo + Role Badge -->
+      <div class="doctor-header-left">
+        <a href="/" class="doctor-logo" aria-label="Sağlık İşleri Müdürlüğü Ana Sayfa">
+          <!-- Lucide: activity -->
+          <div class="doctor-logo-icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+                 style="color:var(--c-cyan)">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+          </div>
+          <div class="doctor-logo-text">
+            <strong>Sağlık İşleri Müdürlüğü</strong>
+          <span>Dijital Randevu Portalı</span>
+          </div>
+        </a>
+        <span class="doctor-role-badge">
+          <!-- Lucide: shield-check -->
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+          </svg>
+          Hekim Paneli
+        </span>
+      </div>
+
+      <!-- Center: Today's date -->
+      <div class="doctor-header-center">
+        <div class="doctor-today-badge" aria-label="Bugünün tarihi">
+          <!-- Lucide: calendar -->
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <strong id="today-display">—</strong>
+        </div>
+      </div>
+
+      <!-- Right: Doctor info + logout -->
+      <div class="doctor-header-right">
+        <div class="doctor-info-pill">
+          <div class="doctor-info-name">
+            <strong id="doc-header-name">Yükleniyor…</strong>
+            <span id="doc-header-spec"></span>
+          </div>
+          <div class="doctor-avatar" id="doc-header-avatar" title="Doktor profili" aria-label="Doktor avatarı">
+            —
+          </div>
+        </div>
+        <button class="doctor-logout-btn" id="doc-logout-btn" aria-label="Çıkış yap">
+          <!-- Lucide: log-out -->
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          Çıkış
+        </button>
+      </div>
+    </header>
+
+    <!-- ── Main Content ───────────────────────────────── -->
+    <main class="doctor-main" role="main" id="doctor-main">
+
+      <!-- Page Title -->
+      <div class="doctor-page-title">
+        <h1>Hoş Geldiniz, <span id="doc-page-title">Doktor</span></h1>
+        <p id="doc-page-subtitle">Sağlık İşleri Müdürlüğü — Hekim Yönetim Paneli</p>
+      </div>
+
+      <!-- ── KPI Cards ──────────────────────────────── -->
+      <div class="kpi-grid" role="list" aria-label="Günlük istatistikler">
+
+        <div class="kpi-card kpi-card--today" role="listitem">
+          <div class="kpi-header">
+            <span class="kpi-label">Bugün Toplam</span>
+            <!-- Lucide: clipboard-list -->
+            <svg class="kpi-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true">
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+              <path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>
+            </svg>
+          </div>
+          <div class="kpi-value" id="kpi-today">—</div>
+          <div class="kpi-sub">Bugünkü tüm randevular</div>
+        </div>
+
+        <div class="kpi-card kpi-card--pending" role="listitem">
+          <div class="kpi-header">
+            <span class="kpi-label">Bekleyen Hasta</span>
+            <!-- Lucide: clock -->
+            <svg class="kpi-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+          <div class="kpi-value" id="kpi-pending">—</div>
+          <div class="kpi-sub">Muayene bekliyor</div>
+        </div>
+
+        <div class="kpi-card kpi-card--done" role="listitem">
+          <div class="kpi-header">
+            <span class="kpi-label">Tamamlanan</span>
+            <!-- Lucide: check-circle -->
+            <svg class="kpi-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+          </div>
+          <div class="kpi-value" id="kpi-done">—</div>
+          <div class="kpi-sub">Muayene edildi</div>
+        </div>
+
+        <div class="kpi-card kpi-card--week" role="listitem">
+          <div class="kpi-header">
+            <span class="kpi-label">Gelecek 7 Gün</span>
+            <!-- Lucide: calendar-days -->
+            <svg class="kpi-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+              <path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/>
+              <path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>
+            </svg>
+          </div>
+          <div class="kpi-value" id="kpi-week">—</div>
+          <div class="kpi-sub">Planlanmış randevu</div>
+        </div>
+
+      </div>
+
+      <!-- ── Next Patient Banner ──────────────────────── -->
+      <div class="next-patient-banner" id="next-patient-banner" role="status" aria-live="polite">
+        <div class="next-patient-icon"><svg class="icon icon-2xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <div class="next-patient-content">
+          <div class="next-patient-label">Sıradaki Hasta</div>
+          <div class="next-patient-name">Yükleniyor…</div>
+        </div>
+      </div>
+
+      <!-- ── Panel Layout: Table + Sidebar ──────────── -->
+      <div class="doctor-panel-layout">
+
+        <!-- ── Appointment Section ─────────────────── -->
+        <section class="appt-section" aria-labelledby="appt-section-title">
+          <div class="appt-section-header">
+            <div class="appt-section-title" id="appt-section-title">
+              <svg class="icon icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg> Hasta Listesi & Randevular
+            </div>
+            <div class="appt-filter-tabs" role="tablist" aria-label="Randevu filtresi">
+              <button class="appt-filter-tab active" data-filter="today"    role="tab" id="tab-today"    aria-selected="true">Bugün</button>
+              <button class="appt-filter-tab"         data-filter="upcoming" role="tab" id="tab-upcoming" aria-selected="false">Gelecek</button>
+              <button class="appt-filter-tab"         data-filter="past"     role="tab" id="tab-past"     aria-selected="false">Geçmiş</button>
+              <button class="appt-filter-tab"         data-filter="all"      role="tab" id="tab-all"      aria-selected="false">Tümü</button>
+            </div>
+          </div>
+
+          <div id="appt-table-container" role="tabpanel" aria-labelledby="tab-today">
+            <div class="table-loading">
+              <div class="spinner"></div> Yükleniyor…
+            </div>
+          </div>
+        </section>
+
+        <!-- ── Sidebar ────────────────────────────── -->
+        <aside class="doctor-sidebar" aria-label="Yan panel">
+
+          <!-- Quick Stats -->
+          <div class="quick-stats-card">
+            <div class="quick-stats-title"><svg class="icon icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg> Günlük Özet</div>
+            <div id="quick-stats-body">
+              <div class="table-loading" style="padding:var(--s-4)">
+                <div class="spinner"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weekly Schedule -->
+          <div class="schedule-card">
+            <div class="schedule-card-header"><svg class="icon icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg> Haftalık Program</div>
+            <div class="schedule-list" id="schedule-list">
+              <div class="table-loading" style="padding:var(--s-4)">
+                <div class="spinner"></div>
+              </div>
+            </div>
+          </div>
+
+        </aside>
+
+      </div>
+      <!-- /doctor-panel-layout -->
+
+    </main>
+    <!-- /doctor-main -->
+
+  </div>
+  <!-- /doctor-panel -->
+
+  <!-- ── Animasyon Stilleri ────────────────────────────── -->
+  <style>
+    @keyframes loginSlideUp {
+      from { opacity:0; transform:translateY(32px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    @keyframes shake403 {
+      0%,100% { transform:rotate(0deg); }
+      25%      { transform:rotate(-10deg); }
+      75%      { transform:rotate(10deg); }
+    }
+  </style>
+
+  <!-- ── Scripts ──────────────────────────────────────── -->
+  <script src="js/data.js"></script>
+  <script src="js/doctor.js"></script>
+
+</body>
+</html>

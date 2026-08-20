@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Belediye Sağlık İşleri Dijital Randevu Portalı</title>
+  <meta name="description" content="Sağlık İşleri Müdürlüğü Dijital Randevu Portalına hoş geldiniz. Hasta, hekim veya yönetici olarak sisteme giriş yapın." />
+
+  <!-- Fonts & Global Styles -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* ── Landing Page ─────────────────────────────────── */
+    .landing-page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--s-8) var(--s-6);
+      position: relative;
+    }
+
+    /* Hero */
+    .landing-hero {
+      text-align: center;
+      margin-bottom: var(--s-12);
+      animation: fadeInDown 0.7s var(--ease) both;
+    }
+
+    .landing-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s-3);
+      margin-bottom: var(--s-6);
+    }
+
+    .landing-logo-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--r-xl);
+      background: var(--g-brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: 0 0 40px rgba(0,212,255,0.35);
+      animation: pulse-glow 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 30px rgba(0,212,255,0.30); }
+      50%       { box-shadow: 0 0 55px rgba(0,212,255,0.55); }
+    }
+
+    .landing-logo-text {
+      text-align: left;
+    }
+
+    .landing-logo-text strong {
+      display: block;
+      font-size: 2rem;
+      font-weight: 800;
+      background: var(--g-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+    }
+
+    .landing-logo-text span {
+      font-size: 0.85rem;
+      color: var(--c-text-2);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+    }
+
+    .landing-headline {
+      font-size: clamp(1.6rem, 4vw, 2.6rem);
+      font-weight: 700;
+      color: var(--c-text);
+      line-height: 1.25;
+      margin-bottom: var(--s-4);
+    }
+
+    .landing-subtitle {
+      font-size: 1rem;
+      color: var(--c-text-2);
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.65;
+    }
+
+    /* Portal Cards Grid */
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--s-6);
+      max-width: 960px;
+      width: 100%;
+    }
+
+    @media (max-width: 768px) {
+      .portal-grid { grid-template-columns: 1fr; max-width: 420px; }
+    }
+
+    .portal-card {
+      position: relative;
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-xl);
+      padding: var(--s-8) var(--s-6);
+      text-align: center;
+      cursor: pointer;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--s-4);
+      transition: transform var(--t-2), border-color var(--t-2), box-shadow var(--t-2);
+      overflow: hidden;
+      animation: fadeInUp 0.6s var(--ease) both;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .portal-card:nth-child(1) { animation-delay: 0.1s; }
+    .portal-card:nth-child(2) { animation-delay: 0.2s; }
+    .portal-card:nth-child(3) { animation-delay: 0.3s; }
+
+    .portal-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--g-surface);
+      opacity: 0;
+      transition: opacity var(--t-2);
+    }
+
+    .portal-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--card-color, var(--c-cyan));
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4),
+                  0 0 40px rgba(var(--card-glow, 0,212,255), 0.18);
+    }
+
+    .portal-card:hover::before { opacity: 1; }
+
+    /* Card accent line */
+    .portal-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--card-gradient, var(--g-brand));
+      opacity: 0;
+      transition: opacity var(--t-2);
+    }
+    .portal-card:hover::after { opacity: 1; }
+
+    /* Patient */
+    .portal-card.patient {
+      --card-color: #00d4ff;
+      --card-glow: 0,212,255;
+      --card-gradient: linear-gradient(90deg, #00d4ff, #0ea5e9);
+    }
+
+    /* Doctor */
+    .portal-card.doctor {
+      --card-color: #8b5cf6;
+      --card-glow: 139,92,246;
+      --card-gradient: linear-gradient(90deg, #8b5cf6, #a78bfa);
+    }
+
+    /* Admin */
+    .portal-card.admin {
+      --card-color: #f59e0b;
+      --card-glow: 245,158,11;
+      --card-gradient: linear-gradient(90deg, #f59e0b, #fbbf24);
+    }
+
+    .portal-icon-wrap {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      background: rgba(255,255,255,0.04);
+      border: 1.5px solid var(--card-color, var(--c-border));
+      position: relative;
+      z-index: 1;
+      transition: background var(--t-2), transform var(--t-2);
+    }
+
+    .portal-card:hover .portal-icon-wrap {
+      background: rgba(var(--card-glow, 0,212,255), 0.12);
+      transform: scale(1.08);
+    }
+
+    .portal-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--c-text);
+      position: relative;
+      z-index: 1;
+    }
+
+    .portal-desc {
+      font-size: 0.875rem;
+      color: var(--c-text-2);
+      line-height: 1.6;
+      position: relative;
+      z-index: 1;
+    }
+
+    .portal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s-1);
+      padding: 4px 12px;
+      border-radius: var(--r-full);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      position: relative;
+      z-index: 1;
+      background: rgba(var(--card-glow, 0,212,255), 0.10);
+      border: 1px solid rgba(var(--card-glow, 0,212,255), 0.25);
+      color: var(--card-color, var(--c-cyan));
+    }
+
+    .portal-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s-2);
+      margin-top: var(--s-2);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--card-color, var(--c-cyan));
+      position: relative;
+      z-index: 1;
+      transition: gap var(--t-1);
+    }
+
+    .portal-card:hover .portal-cta { gap: var(--s-3); }
+
+    /* Footer note */
+    .landing-footer {
+      margin-top: var(--s-10);
+      text-align: center;
+      color: var(--c-text-3);
+      font-size: 0.8rem;
+      animation: fadeIn 1s var(--ease) 0.5s both;
+    }
+
+    .landing-footer a {
+      color: var(--c-text-2);
+      text-decoration: none;
+      transition: color var(--t-1);
+    }
+
+    .landing-footer a:hover { color: var(--c-cyan); }
+
+    /* Animations */
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+
+    /* Status dot */
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: blink 1.5s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; } 50% { opacity: 0.3; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Animated Background -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+  </div>
+
+  <main class="landing-page">
+
+    <!-- Hero -->
+    <div class="landing-hero">
+      <div class="landing-logo">
+        <div class="landing-logo-icon">
+          <!-- Lucide: activity -->
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true" style="color:var(--c-bg)">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+        </div>
+        <div class="landing-logo-text">
+          <strong>Sağlık İşleri Müdürlüğü</strong>
+          <span>Dijital Randevu Portalı</span>
+        </div>
+      </div>
+      <h1 class="landing-headline">Belediye Sağlık Hizmetlerine
+        <span style="background:var(--g-brand);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text"> Dijital Kapı</span>
+      </h1>
+      <p class="landing-subtitle">
+        Poliklinik randevusu almak, hekim takibi yapmak veya portalı yönetmek için
+        ilgili giriş kapısını seçin. Güvenli, hızlı ve erişilebilir kamu sağlık hizmetleri.
+      </p>
+    </div>
+
+    <!-- Portal Cards -->
+    <div class="portal-grid">
+
+      <!-- Hasta Portalı -->
+      <a href="/patient" class="portal-card patient" id="portal-patient" aria-label="Hasta Portalına git">
+        <div class="portal-icon-wrap">
+          <!-- Lucide: user -->
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true" style="color:var(--c-cyan)">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="portal-title">Hasta Portalı</div>
+          <p class="portal-desc">Randevu al, muayene geçmişini görüntüle, tahlil sonuçlarını takip et.</p>
+        </div>
+        <div class="portal-badge">
+          <span class="status-dot"></span>
+          Hasta Girişi
+        </div>
+        <div class="portal-cta">Giriş Yap →</div>
+      </a>
+
+      <!-- Doktor Portalı -->
+      <a href="/doctor" class="portal-card doctor" id="portal-doctor" aria-label="Doktor Portalına git">
+        <div class="portal-icon-wrap">
+          <!-- Lucide: stethoscope -->
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true" style="color:var(--c-purple)">
+            <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/>
+            <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/>
+            <circle cx="20" cy="10" r="2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="portal-title">Doktor Portalı</div>
+          <p class="portal-desc">Günlük hasta listenizi yönetin, muayene notları ekleyin, program takibi yapın.</p>
+        </div>
+        <div class="portal-badge">
+          <span class="status-dot"></span>
+          Doktor Girişi
+        </div>
+        <div class="portal-cta">Giriş Yap →</div>
+      </a>
+
+      <!-- Admin Portalı -->
+      <a href="/admin" class="portal-card admin" id="portal-admin" aria-label="Admin Paneline git">
+        <div class="portal-icon-wrap">
+          <!-- Lucide: shield -->
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true" style="color:var(--c-warning)">
+            <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="portal-title">Yönetim Paneli</div>
+          <p class="portal-desc">Sistem istatistikleri, doktor & klinik yönetimi, randevu denetimi.</p>
+        </div>
+        <div class="portal-badge">
+          <span class="status-dot"></span>
+          Admin Girişi
+        </div>
+        <div class="portal-cta">Giriş Yap →</div>
+      </a>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="landing-footer">
+      <p>Sağlık İşleri Müdürlüğü &copy; 2026 — <a href="/patient">Hasta</a> &bull; <a href="/doctor">Hekim</a> &bull; <a href="/admin">Yönetim</a></p>
+    </footer>
+
+  </main>
+
+  <script>
+    // Eğer kullanıcı zaten giriş yapmışsa rolüne göre otomatik yönlendir
+    (function () {
+      const raw = localStorage.getItem('auth_token');
+      if (!raw) return;
+      try {
+        const payload = JSON.parse(atob(raw));
+        const role    = payload.role;
+        const path    = window.location.pathname;
+        if (path !== '/') return; // Sadece landing'deyken yönlendir
+        if (role === 'patient') window.location.replace('/patient');
+        else if (role === 'doctor')  window.location.replace('/doctor');
+        else if (role === 'admin')   window.location.replace('/admin');
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>

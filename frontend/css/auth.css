@@ -1,0 +1,818 @@
+/* ═══════════════════════════════════════════════════════════════
+   AUTH.CSS — Giriş Modali, Profil Dropdown & Panel Stilleri
+   Hasta Randevu Sistemi — Dark Mode Tema ile Uyumlu
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ─── Login Butonu (Header — Giriş Yapılmamış) ────────────── */
+.btn-login {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-5);
+  border-radius: var(--r-full);
+  font-size: 0.875rem;
+  font-weight: 600;
+  background: var(--c-cyan-dim);
+  border: 1px solid var(--c-cyan-border);
+  color: var(--c-cyan);
+  cursor: pointer;
+  transition: all var(--t-2);
+  white-space: nowrap;
+}
+
+.btn-login:hover {
+  background: rgba(0, 212, 255, 0.22);
+  box-shadow: 0 0 18px rgba(0, 212, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+/* ─── User Avatar (Giriş Yapılmış) ───────────────────────── */
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--g-brand);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--t-2);
+  border: 2px solid transparent;
+  position: relative;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.user-avatar:hover,
+.user-avatar.active {
+  border-color: var(--c-cyan);
+  box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.18);
+  transform: scale(1.06);
+}
+
+.user-avatar-pulse {
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c-success);
+  border: 2px solid var(--c-bg);
+  animation: pulse-dot 2s infinite;
+}
+
+/* ─── Header User Area ───────────────────────────────────── */
+.header-user {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  position: relative;
+}
+
+.user-name-display {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--c-text-2);
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .user-name-display { display: none; }
+}
+
+/* ─── Profil Dropdown ─────────────────────────────────────── */
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 240px;
+  background: var(--c-bg-2);
+  border: 1px solid var(--c-border-md);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-lg), 0 0 40px rgba(0, 212, 255, 0.08);
+  overflow: hidden;
+  z-index: 2000;
+  animation: dropdownIn 0.22s var(--ease) forwards;
+}
+
+@keyframes dropdownIn {
+  from { opacity: 0; transform: translateY(-10px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.profile-dropdown-header {
+  padding: var(--s-4) var(--s-5);
+  background: linear-gradient(135deg, rgba(0,212,255,0.06) 0%, rgba(139,92,246,0.06) 100%);
+  border-bottom: 1px solid var(--c-border);
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.profile-dropdown-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--g-brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.profile-dropdown-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--c-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-dropdown-tc {
+  font-size: 0.75rem;
+  color: var(--c-text-3);
+  margin-top: 2px;
+}
+
+.profile-dropdown-items {
+  padding: var(--s-2) 0;
+}
+
+.profile-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-5);
+  color: var(--c-text-2);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--t-1);
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+
+.profile-dropdown-item:hover {
+  background: rgba(0, 212, 255, 0.06);
+  color: var(--c-text);
+}
+
+.profile-dropdown-item .item-icon {
+  font-size: 1.1rem;
+  width: 22px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.profile-dropdown-item.danger:hover {
+  background: rgba(244, 63, 94, 0.08);
+  color: var(--c-danger);
+}
+
+.profile-dropdown-divider {
+  height: 1px;
+  background: var(--c-border);
+  margin: var(--s-2) 0;
+}
+
+/* ─── Modal Overlay (Genel) ───────────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 11, 24, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--s-4);
+  animation: fadeIn 0.25s var(--ease) forwards;
+}
+
+.modal-overlay.closing {
+  animation: fadeOut 0.2s var(--ease) forwards;
+}
+
+@keyframes fadeOut {
+  to { opacity: 0; }
+}
+
+/* ─── Login Modal ─────────────────────────────────────────── */
+.login-modal {
+  width: 100%;
+  max-width: 420px;
+  background: var(--c-bg-2);
+  border: 1px solid var(--c-border-md);
+  border-radius: var(--r-2xl);
+  box-shadow: var(--shadow-lg), 0 0 60px rgba(0, 212, 255, 0.12);
+  animation: scaleIn 0.3s var(--ease) forwards;
+  overflow: hidden;
+}
+
+.login-modal-header {
+  padding: var(--s-8) var(--s-8) var(--s-5);
+  text-align: center;
+  background: linear-gradient(135deg, rgba(0,212,255,0.05) 0%, rgba(139,92,246,0.05) 100%);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.login-modal-logo {
+  font-size: 2.5rem;
+  margin-bottom: var(--s-3);
+}
+
+.login-modal-title {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--c-text);
+  margin-bottom: var(--s-1);
+}
+
+.login-modal-subtitle {
+  font-size: 0.85rem;
+  color: var(--c-text-3);
+}
+
+.login-modal-body {
+  padding: var(--s-6) var(--s-8) var(--s-8);
+}
+
+.login-field {
+  margin-bottom: var(--s-4);
+}
+
+.login-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--c-text-2);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: var(--s-2);
+}
+
+.login-input-wrap {
+  position: relative;
+}
+
+.login-input-icon {
+  position: absolute;
+  left: var(--s-4);
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1rem;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.login-input {
+  width: 100%;
+  padding: var(--s-3) var(--s-4) var(--s-3) calc(var(--s-4) + 1.75rem);
+  background: var(--c-bg-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  color: var(--c-text);
+  font-size: 0.9375rem;
+  font-family: inherit;
+  outline: none;
+  transition: border-color var(--t-2), box-shadow var(--t-2);
+}
+
+.login-input:focus {
+  border-color: var(--c-cyan-border);
+  box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.10);
+}
+
+.login-input::placeholder {
+  color: var(--c-text-3);
+}
+
+.login-btn {
+  width: 100%;
+  padding: var(--s-4);
+  background: var(--g-brand);
+  border: none;
+  border-radius: var(--r-lg);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all var(--t-2);
+  box-shadow: var(--shadow-btn);
+  margin-top: var(--s-2);
+  position: relative;
+  overflow: hidden;
+}
+
+.login-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent);
+  opacity: 0;
+  transition: opacity var(--t-2);
+}
+
+.login-btn:hover::before { opacity: 1; }
+.login-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0, 212, 255, 0.45);
+}
+.login-btn:active { transform: translateY(0); }
+
+.login-btn:disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.login-error {
+  margin-top: var(--s-4);
+  padding: var(--s-3) var(--s-4);
+  background: rgba(244, 63, 94, 0.10);
+  border: 1px solid rgba(244, 63, 94, 0.25);
+  border-radius: var(--r-md);
+  color: var(--c-danger);
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+/* Demo chip'leri */
+.login-demo-section {
+  margin-top: var(--s-5);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--c-border);
+}
+
+.login-demo-label {
+  font-size: 0.75rem;
+  color: var(--c-text-3);
+  text-align: center;
+  margin-bottom: var(--s-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.login-demo-chips {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.login-demo-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--s-2) var(--s-4);
+  background: var(--c-bg-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  transition: all var(--t-1);
+  text-align: left;
+}
+
+.login-demo-chip:hover {
+  border-color: var(--c-cyan-border);
+  background: var(--c-cyan-dim);
+}
+
+.login-demo-chip-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--c-text);
+}
+
+.login-demo-chip-tc {
+  font-size: 0.75rem;
+  color: var(--c-text-3);
+  font-family: monospace;
+}
+
+/* ─── Panel Modal (Randevular, Lab, Profil) ───────────────── */
+.panel-modal {
+  width: 100%;
+  max-width: 680px;
+  max-height: 85dvh;
+  background: var(--c-bg-2);
+  border: 1px solid var(--c-border-md);
+  border-radius: var(--r-2xl);
+  box-shadow: var(--shadow-lg);
+  animation: scaleIn 0.3s var(--ease) forwards;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--s-5) var(--s-6);
+  border-bottom: 1px solid var(--c-border);
+  flex-shrink: 0;
+}
+
+.panel-modal-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--c-text);
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.panel-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--c-bg-3);
+  border: 1px solid var(--c-border);
+  color: var(--c-text-2);
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--t-1);
+  flex-shrink: 0;
+}
+
+.panel-close-btn:hover {
+  background: rgba(244, 63, 94, 0.12);
+  border-color: rgba(244, 63, 94, 0.25);
+  color: var(--c-danger);
+}
+
+.panel-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--s-5) var(--s-6);
+}
+
+/* Panel Tab'ları */
+.panel-tabs {
+  display: flex;
+  gap: var(--s-1);
+  background: var(--c-bg-3);
+  border-radius: var(--r-lg);
+  padding: 4px;
+  margin-bottom: var(--s-5);
+}
+
+.panel-tab {
+  flex: 1;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-md);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--c-text-3);
+  cursor: pointer;
+  transition: all var(--t-2);
+  text-align: center;
+  border: none;
+  background: none;
+  font-family: inherit;
+}
+
+.panel-tab.active {
+  background: var(--c-surface-2);
+  color: var(--c-cyan);
+  border: 1px solid var(--c-cyan-border);
+}
+
+/* ─── Randevu Kartları ────────────────────────────────────── */
+.appt-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  padding: var(--s-4) var(--s-5);
+  margin-bottom: var(--s-3);
+  transition: border-color var(--t-2);
+  animation: fadeUp 0.35s var(--ease) forwards;
+}
+
+.appt-card:hover {
+  border-color: var(--c-border-md);
+}
+
+.appt-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-3);
+}
+
+.appt-card-info {
+  flex: 1;
+}
+
+.appt-card-doctor {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--c-text);
+  margin-bottom: 2px;
+}
+
+.appt-card-clinic {
+  font-size: 0.8125rem;
+  color: var(--c-text-2);
+}
+
+.appt-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+  font-size: 0.8125rem;
+  color: var(--c-text-2);
+  margin-bottom: var(--s-3);
+}
+
+.appt-card-meta span {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+.appt-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-2);
+}
+
+.appt-cancel-btn {
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-full);
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid rgba(244, 63, 94, 0.30);
+  background: rgba(244, 63, 94, 0.08);
+  color: var(--c-danger);
+  cursor: pointer;
+  transition: all var(--t-1);
+  font-family: inherit;
+}
+
+.appt-cancel-btn:hover {
+  background: rgba(244, 63, 94, 0.16);
+  border-color: rgba(244, 63, 94, 0.50);
+}
+
+/* Randevu durumu badge'leri */
+.appt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px var(--s-3);
+  border-radius: var(--r-full);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.appt-badge-confirmed {
+  background: rgba(16, 212, 142, 0.12);
+  border: 1px solid rgba(16, 212, 142, 0.25);
+  color: var(--c-success);
+}
+
+.appt-badge-completed {
+  background: rgba(0, 212, 255, 0.12);
+  border: 1px solid var(--c-cyan-border);
+  color: var(--c-cyan);
+}
+
+.appt-badge-cancelled {
+  background: rgba(244, 63, 94, 0.10);
+  border: 1px solid rgba(244, 63, 94, 0.22);
+  color: var(--c-danger);
+}
+
+.appt-badge-pending {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  color: var(--c-warning);
+}
+
+/* ─── Lab Sonuç Kartları ──────────────────────────────────── */
+.lab-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  padding: var(--s-4) var(--s-5);
+  margin-bottom: var(--s-3);
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  animation: fadeUp 0.35s var(--ease) forwards;
+}
+
+.lab-card-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--r-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+.lab-icon-normal   { background: rgba(16,212,142,0.12); }
+.lab-icon-high     { background: rgba(245,158,11,0.12); }
+.lab-icon-low      { background: rgba(56,189,248,0.12); }
+.lab-icon-critical { background: rgba(244,63,94,0.12);  }
+
+.lab-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.lab-card-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--c-text);
+  margin-bottom: 2px;
+}
+
+.lab-card-ref {
+  font-size: 0.78rem;
+  color: var(--c-text-3);
+}
+
+.lab-card-right {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.lab-card-value {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--c-text);
+  margin-bottom: 4px;
+}
+
+.lab-badge {
+  display: inline-block;
+  padding: 2px var(--s-2);
+  border-radius: var(--r-full);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.lab-badge-normal   { background: rgba(16,212,142,0.12); color: var(--c-success); border:1px solid rgba(16,212,142,0.22); }
+.lab-badge-high     { background: rgba(245,158,11,0.12); color: var(--c-warning); border:1px solid rgba(245,158,11,0.22); }
+.lab-badge-low      { background: rgba(56,189,248,0.12); color: var(--c-info);    border:1px solid rgba(56,189,248,0.22); }
+.lab-badge-critical { background: rgba(244,63,94,0.12);  color: var(--c-danger);  border:1px solid rgba(244,63,94,0.22);  }
+
+/* ─── Profil Bilgileri ────────────────────────────────────── */
+.profile-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  animation: fadeUp 0.35s var(--ease) forwards;
+}
+
+.profile-avatar-section {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  padding: var(--s-6);
+  background: linear-gradient(135deg, rgba(0,212,255,0.05) 0%, rgba(139,92,246,0.05) 100%);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.profile-big-avatar {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: var(--g-brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+  border: 3px solid rgba(0, 212, 255, 0.3);
+  flex-shrink: 0;
+}
+
+.profile-full-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--c-text);
+}
+
+.profile-role-badge {
+  display: inline-block;
+  padding: 3px var(--s-3);
+  background: var(--c-cyan-dim);
+  border: 1px solid var(--c-cyan-border);
+  border-radius: var(--r-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--c-cyan);
+  margin-top: var(--s-1);
+}
+
+.profile-fields {
+  padding: var(--s-5) var(--s-6);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-5);
+}
+
+@media (max-width: 480px) {
+  .profile-fields { grid-template-columns: 1fr; }
+}
+
+.profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.profile-field-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--c-text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.profile-field-value {
+  font-size: 0.9rem;
+  color: var(--c-text);
+  font-weight: 500;
+}
+
+/* ─── Boş Durum ───────────────────────────────────────────── */
+.panel-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--s-12) var(--s-6);
+  text-align: center;
+  color: var(--c-text-3);
+}
+
+.panel-empty-icon {
+  font-size: 2.8rem;
+  margin-bottom: var(--s-4);
+  opacity: 0.5;
+}
+
+.panel-empty p {
+  font-size: 0.9rem;
+  color: var(--c-text-2);
+  max-width: 280px;
+}
+
+/* ─── Yükleme Spinner ─────────────────────────────────────── */
+.panel-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--s-12);
+  gap: var(--s-3);
+  color: var(--c-text-3);
+  font-size: 0.9rem;
+}
+
+.spinner {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--c-border);
+  border-top-color: var(--c-cyan);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

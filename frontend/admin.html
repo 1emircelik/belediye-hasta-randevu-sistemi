@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yönetim Paneli — Sağlık İşleri Müdürlüğü</title>
+  <meta name="description" content="Belediye Sağlık İşleri Müdürlüğü sistem yönetim paneli. Hekim, birim, randevu ve kullanıcı yönetimi." />
+
+  <!-- Fonts & Styles -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
+</head>
+
+<body class="admin-page" id="admin-app" style="display:none">
+
+  <!-- Animated Background -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3" style="background:radial-gradient(circle,rgba(245,158,11,0.18) 0%,transparent 70%)"></div>
+  </div>
+
+  <!-- ── Login Screen ──────────────────────────────────────── -->
+  <div id="admin-login-screen" class="admin-login-screen" style="display:none">
+    <div class="admin-login-card">
+      <div class="admin-login-icon"><svg class="icon icon-2xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+      <h1 class="admin-login-title">Admin Girişi</h1>
+      <p class="admin-login-sub">Yönetim paneline erişmek için admin hesabınızla giriş yapın.</p>
+
+      <!-- Demo Chips -->
+      <div style="margin-bottom:var(--s-2);font-size:0.75rem;color:var(--c-text-3);font-weight:600;text-transform:uppercase;letter-spacing:0.06em">Hızlı Doldur</div>
+      <div class="demo-chips">
+        <button class="demo-chip" id="chip-admin" type="button" onclick="AdminLogin.fillDemo('admin')"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Admin Demo</button>
+        <button class="demo-chip chip-patient" id="chip-test-patient" type="button" onclick="AdminLogin.fillDemo('patient')"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Hasta Demo</button>
+      </div>
+
+      <!-- Error -->
+      <div class="login-error-msg" id="admin-login-error"></div>
+
+      <!-- Form -->
+      <form id="admin-login-form" onsubmit="return AdminLogin.submit(event)">
+        <div class="form-group">
+          <label class="form-label" for="admin-identity">E-posta</label>
+          <input class="form-input" id="admin-identity" type="email"
+                 placeholder="admin@belediye-saglik.gov.tr" autocomplete="email" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="admin-password">Şifre</label>
+          <input class="form-input" id="admin-password" type="password"
+                 placeholder="••••••••" autocomplete="current-password" required />
+        </div>
+        <button class="btn btn-primary" type="submit" id="admin-login-btn"
+                style="width:100%;justify-content:center;padding:var(--s-4);font-size:1rem;margin-top:var(--s-2)">
+          <span id="admin-login-label">Giriş Yap</span>
+          <span id="admin-login-spinner" style="display:none">⏳</span>
+        </button>
+      </form>
+
+      <div style="margin-top:var(--s-6);text-align:center">
+        <a href="/" style="color:var(--c-text-3);font-size:0.8rem;text-decoration:none;transition:color var(--t-1)"
+           onmouseover="this.style.color='var(--c-cyan)'"
+           onmouseout="this.style.color='var(--c-text-3)'">
+          ← Ana Sayfaya Dön
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 403 Unauthorized Screen ───────────────────────────── -->
+  <div id="admin-403-screen" class="unauthorized-screen" style="display:none">
+    <div class="unauthorized-icon" style="color:#f43f5e"><svg class="icon icon-2xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:4rem;height:4rem"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+    <h1 class="unauthorized-title">403 — Yetkisiz Erişim</h1>
+    <p class="unauthorized-sub">Bu sayfaya erişim için admin yetkisine sahip olmanız gerekiyor. Lütfen uygun hesabınızla giriş yapın.</p>
+    <div style="display:flex;gap:var(--s-3);flex-wrap:wrap;justify-content:center">
+      <button class="btn btn-primary" onclick="AdminLogin.showLoginScreen()">Admin Girişi Yap</button>
+      <a href="/" class="btn btn-outline">Ana Sayfaya Dön</a>
+    </div>
+  </div>
+
+  <!-- ── Sidebar ────────────────────────────────────────────── -->
+  <aside class="admin-sidebar" id="admin-sidebar">
+    <div class="admin-sidebar-header">
+      <!-- Logo icon: Lucide 'activity' -->
+      <div class="admin-logo-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="1.75"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+      </div>
+      <div class="admin-logo-text">
+        <strong>Sağlık İşleri Müdürlüğü</strong>
+        <span>Yönetim Paneli</span>
+      </div>
+    </div>
+
+    <div class="admin-role-badge">
+      <div>
+        <span class="status-dot-active"></span>
+      </div>
+      <div>
+        <div class="badge-name" id="sidebar-admin-name">Admin</div>
+        <div class="badge-email" id="sidebar-admin-email">—</div>
+      </div>
+    </div>
+
+    <nav class="admin-nav" aria-label="Admin navigasyonu">
+      <div class="admin-nav-label">Ana Menü</div>
+
+      <button class="admin-nav-item active" data-section="dashboard" id="nav-dashboard" onclick="AdminApp.switchSection('dashboard')">
+        <!-- Lucide: layout-dashboard -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+             class="admin-nav-icon" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/>
+          <rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>
+        </svg>
+        Dashboard
+      </button>
+
+      <button class="admin-nav-item" data-section="doctors" id="nav-doctors" onclick="AdminApp.switchSection('doctors')">
+        <!-- Lucide: stethoscope -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+             class="admin-nav-icon" aria-hidden="true">
+          <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/>
+          <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/>
+          <circle cx="20" cy="10" r="2"/>
+        </svg>
+        Hekim Yönetimi
+      </button>
+
+      <button class="admin-nav-item" data-section="clinics" id="nav-clinics" onclick="AdminApp.switchSection('clinics')">
+        <!-- Lucide: building-2 -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+             class="admin-nav-icon" aria-hidden="true">
+          <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/>
+          <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
+          <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/>
+          <path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>
+        </svg>
+        Birim Yönetimi
+      </button>
+
+      <div class="admin-nav-label" style="margin-top:var(--s-3)">Denetim</div>
+
+      <button class="admin-nav-item" data-section="appointments" id="nav-appointments" onclick="AdminApp.switchSection('appointments')">
+        <!-- Lucide: calendar-check -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+             class="admin-nav-icon" aria-hidden="true">
+          <path d="M8 2v4"/><path d="M16 2v4"/>
+          <rect width="18" height="18" x="3" y="4" rx="2"/>
+          <path d="m9 14 2 2 4-4"/>
+        </svg>
+        Randevu Denetimi
+        <span class="admin-nav-count" id="nav-pending-count" style="display:none">0</span>
+      </button>
+
+      <button class="admin-nav-item" data-section="users" id="nav-users" onclick="AdminApp.switchSection('users')">
+        <!-- Lucide: users -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+             class="admin-nav-icon" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        Kullanıcı Yönetimi
+      </button>
+    </nav>
+
+    <div class="admin-sidebar-footer">
+      <button class="admin-logout-btn" id="admin-logout-btn" onclick="AdminApp.logout()">
+        <!-- Lucide: log-out -->
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        Çıkış Yap
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── Main Content ───────────────────────────────────────── -->
+  <main class="admin-main">
+
+    <!-- Top Bar -->
+    <header class="admin-topbar">
+      <div class="admin-topbar-title">
+        <!-- Topbar icon will be set by JS -->
+        <span id="topbar-section-icon" aria-hidden="true"></span>
+        <span class="breadcrumb-sep">›</span>
+        <span id="topbar-section-name">Dashboard</span>
+      </div>
+      <div class="admin-topbar-actions">
+        <span class="admin-topbar-time" id="admin-clock"></span>
+        <button class="btn btn-outline btn-sm" onclick="AdminApp.refresh()" title="Yenile">
+          <!-- Lucide: refresh-cw -->
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+               aria-hidden="true">
+            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+            <path d="M21 3v5h-5"/>
+            <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+            <path d="M8 16H3v5"/>
+          </svg>
+          Yenile
+        </button>
+      </div>
+    </header>
+
+    <div class="admin-content">
+
+      <!-- ════════════════════ DASHBOARD ════════════════════ -->
+      <section class="admin-section active" id="section-dashboard">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Dashboard</h2>
+            <p class="section-subtitle">Sistem geneli istatistikler ve özet bilgiler.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="Dashboard.load()">
+            <!-- Lucide: refresh-cw -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true">
+              <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+              <path d="M21 3v5h-5"/>
+              <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+              <path d="M8 16H3v5"/>
+            </svg>
+            Güncelle
+          </button>
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="stats-grid" id="stats-grid">
+          <!-- JS tarafından doldurulacak -->
+          <div class="stat-card cyan skeleton" style="height:130px"></div>
+          <div class="stat-card cyan skeleton" style="height:130px"></div>
+          <div class="stat-card cyan skeleton" style="height:130px"></div>
+          <div class="stat-card cyan skeleton" style="height:130px"></div>
+          <div class="stat-card cyan skeleton" style="height:130px"></div>
+          <div class="stat-card cyan skeleton" style="height:130px"></div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-row">
+          <div class="chart-card">
+            <div class="chart-card-title">
+              <!-- Lucide: trending-up -->
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                   fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                   aria-hidden="true">
+                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+                <polyline points="16 7 22 7 22 13"/>
+              </svg>
+              Son 7 Gün Randevu
+            </div>
+            <canvas id="chart-daily"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-title">
+              <!-- Lucide: pie-chart -->
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                   fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                   aria-hidden="true">
+                <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>
+                <path d="M22 12A10 10 0 0 0 12 2v10z"/>
+              </svg>
+              Birim Bazı Dağılım (Bu Ay)
+            </div>
+            <canvas id="chart-clinic"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════ DOKTOR YÖNETİMİ ════════════════ -->
+      <section class="admin-section" id="section-doctors">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Doktor Yönetimi</h2>
+            <p class="section-subtitle">Doktor listesi, poliklinik atamaları ve durum yönetimi.</p>
+          </div>
+          <button class="btn btn-primary" onclick="DoctorMgr.openAddModal()">
+            ➕ Yeni Doktor Ekle
+          </button>
+        </div>
+
+        <div class="table-card">
+          <div class="table-toolbar">
+            <div class="table-toolbar-left">
+              <input class="admin-search-input" id="doctor-search" type="search"
+                     placeholder="İsim, uzmanlık veya klinik ara…"
+                     oninput="DoctorMgr.filter()" />
+              <select class="admin-filter-select" id="doctor-clinic-filter" onchange="DoctorMgr.filter()">
+                <option value="">Tüm Klinikler</option>
+              </select>
+              <select class="admin-filter-select" id="doctor-status-filter" onchange="DoctorMgr.filter()">
+                <option value="">Tüm Durumlar</option>
+                <option value="active">Aktif</option>
+                <option value="inactive">Pasif</option>
+              </select>
+            </div>
+            <span id="doctor-count-label" style="font-size:0.8rem;color:var(--c-text-3)"></span>
+          </div>
+
+          <div style="overflow-x:auto">
+            <table class="admin-table" id="doctors-table">
+              <thead>
+                <tr>
+                  <th>Doktor</th>
+                  <th>Unvan / Uzmanlık</th>
+                  <th>Poliklinik</th>
+                  <th>Süre</th>
+                  <th>Durum</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="doctors-tbody">
+                <tr><td colspan="6"><div class="empty-state"><div class="empty-icon">⏳</div><div class="empty-title">Yükleniyor…</div></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════ KLİNİK YÖNETİMİ ════════════════ -->
+      <section class="admin-section" id="section-clinics">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Birim & Poliklinik Yönetimi</h2>
+            <p class="section-subtitle">Sağlık birimi ekleme, bilgi güncelleme ve durum takibi.</p>
+          </div>
+          <button class="btn btn-primary" onclick="ClinicMgr.openAddModal()">
+            ➕ Yeni Birim Ekle
+          </button>
+        </div>
+
+        <div class="table-card">
+          <div class="table-toolbar">
+            <div class="table-toolbar-left">
+              <input class="admin-search-input" id="clinic-search" type="search"
+                     placeholder="Klinik ara…" oninput="ClinicMgr.filter()" />
+            </div>
+            <span id="clinic-count-label" style="font-size:0.8rem;color:var(--c-text-3)"></span>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="admin-table" id="clinics-table">
+              <thead>
+                <tr>
+                  <th>Klinik Adı</th>
+                  <th>Açıklama</th>
+                  <th>Kat</th>
+                  <th>Telefon</th>
+                  <th>Doktor Sayısı</th>
+                  <th>Durum</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="clinics-tbody">
+                <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">⏳</div><div class="empty-title">Yükleniyor…</div></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════ RANDEVU DENETİMİ ════════════════ -->
+      <section class="admin-section" id="section-appointments">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Randevu Denetimi</h2>
+            <p class="section-subtitle">Tüm belediye poliklinik randevularını filtrele ve yönet.</p>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-toolbar">
+            <div class="table-toolbar-left">
+              <input class="admin-search-input" id="appt-search" type="search"
+                     placeholder="Hasta veya doktor ara…" oninput="ApptMgr.filter()" />
+              <select class="admin-filter-select" id="appt-status-filter" onchange="ApptMgr.filterByStatus()">
+                <option value="">Tüm Durumlar</option>
+                <option value="confirmed">Onaylandı</option>
+                <option value="pending">Beklemede</option>
+                <option value="completed">Tamamlandı</option>
+                <option value="cancelled">İptal</option>
+                <option value="no_show">Gelmedi</option>
+              </select>
+              <select class="admin-filter-select" id="appt-clinic-filter" onchange="ApptMgr.filterByClinic()">
+                <option value="">Tüm Klinikler</option>
+              </select>
+              <input type="date" class="admin-filter-select" id="appt-date-filter"
+                     onchange="ApptMgr.filterByDate()" />
+            </div>
+            <span id="appt-count-label" style="font-size:0.8rem;color:var(--c-text-3)"></span>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="admin-table" id="appointments-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Hasta</th>
+                  <th>Doktor</th>
+                  <th>Klinik</th>
+                  <th>Tarih / Saat</th>
+                  <th>Durum</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="appointments-tbody">
+                <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">⏳</div><div class="empty-title">Yükleniyor…</div></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════════════════════ KULLANICI YÖNETİMİ ═════════════ -->
+      <section class="admin-section" id="section-users">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Kullanıcı & Rol Yönetimi</h2>
+            <p class="section-subtitle">Sistem kullanıcılarını görüntüle, rol ve durum güncelle.</p>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-toolbar">
+            <div class="table-toolbar-left">
+              <input class="admin-search-input" id="user-search" type="search"
+                     placeholder="İsim, e-posta veya TC ara…" oninput="UserMgr.filter()" />
+              <select class="admin-filter-select" id="user-role-filter" onchange="UserMgr.filterByRole()">
+                <option value="">Tüm Roller</option>
+                <option value="patient">Hasta</option>
+                <option value="doctor">Doktor</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <span id="user-count-label" style="font-size:0.8rem;color:var(--c-text-3)"></span>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="admin-table" id="users-table">
+              <thead>
+                <tr>
+                  <th>Kullanıcı</th>
+                  <th>TC Kimlik</th>
+                  <th>E-posta</th>
+                  <th>Rol</th>
+                  <th>Durum</th>
+                  <th>Kayıt Tarihi</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody">
+                <tr><td colspan="7"><div class="empty-state"><div class="empty-icon">⏳</div><div class="empty-title">Yükleniyor…</div></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /admin-content -->
+  </main>
+
+  <!-- ── Modals ─────────────────────────────────────────────── -->
+
+  <!-- Doctor Add Modal -->
+  <div class="admin-modal-overlay" id="modal-add-doctor" style="display:none" onclick="if(event.target===this)DoctorMgr.closeAddModal()">
+    <div class="admin-modal">
+      <div class="modal-header">
+        <div class="modal-title"><svg class="icon icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg> Yeni Doktor Ekle</div>
+        <button class="modal-close" onclick="DoctorMgr.closeAddModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="add-doctor-error" class="login-error-msg"></div>
+        <form id="add-doctor-form" onsubmit="return DoctorMgr.submitAdd(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="doc-first-name">Ad *</label>
+              <input class="form-input" id="doc-first-name" placeholder="Zeynep" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="doc-last-name">Soyad *</label>
+              <input class="form-input" id="doc-last-name" placeholder="Güler" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="doc-tc">TC Kimlik No *</label>
+              <input class="form-input" id="doc-tc" placeholder="12345678901" maxlength="11" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="doc-phone">Telefon</label>
+              <input class="form-input" id="doc-phone" placeholder="05551234567" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="doc-email">E-posta *</label>
+            <input class="form-input" id="doc-email" type="email" placeholder="doktor@belediye-saglik.gov.tr" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="doc-password">Şifre *</label>
+            <input class="form-input" id="doc-password" type="password" placeholder="En az 6 karakter" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="doc-title">Unvan *</label>
+              <select class="form-select" id="doc-title" required>
+                <option value="">Seçin…</option>
+                <option>Uzm. Dr.</option>
+                <option>Doç. Dr.</option>
+                <option>Prof. Dr.</option>
+                <option>Dr.</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="doc-clinic">Poliklinik *</label>
+              <select class="form-select" id="doc-clinic" required>
+                <option value="">Seçin…</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="doc-spec">Uzmanlık Alanı *</label>
+            <input class="form-input" id="doc-spec" placeholder="Kardiyoloji" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="doc-license">Lisans No *</label>
+              <input class="form-input" id="doc-license" placeholder="LIC-XXX-01" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="doc-duration">Randevu Süresi (dk)</label>
+              <input class="form-input" id="doc-duration" type="number" value="20" min="5" max="120" />
+            </div>
+          </div>
+          <div class="modal-footer" style="padding:0;border:none;margin-top:var(--s-4)">
+            <button type="button" class="btn btn-outline" onclick="DoctorMgr.closeAddModal()">İptal</button>
+            <button type="submit" class="btn btn-primary" id="add-doctor-submit-btn">💾 Kaydet</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clinic Add Modal -->
+  <div class="admin-modal-overlay" id="modal-add-clinic" style="display:none" onclick="if(event.target===this)ClinicMgr.closeAddModal()">
+    <div class="admin-modal modal-sm">
+      <div class="modal-header">
+        <div class="modal-title"><svg class="icon icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg> Yeni Klinik Ekle</div>
+        <button class="modal-close" onclick="ClinicMgr.closeAddModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="add-clinic-error" class="login-error-msg"></div>
+        <form id="add-clinic-form" onsubmit="return ClinicMgr.submitAdd(event)">
+          <div class="form-group">
+            <label class="form-label" for="clinic-name">Klinik Adı *</label>
+            <input class="form-input" id="clinic-name" placeholder="Kardiyoloji" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="clinic-desc">Açıklama</label>
+            <textarea class="form-textarea" id="clinic-desc" placeholder="Klinik hakkında kısa açıklama…"></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="clinic-floor">Kat</label>
+              <input class="form-input" id="clinic-floor" placeholder="Kat 3" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="clinic-phone">Dahili</label>
+              <input class="form-input" id="clinic-phone" placeholder="0312 555 01 01" />
+            </div>
+          </div>
+          <div class="modal-footer" style="padding:0;border:none;margin-top:var(--s-4)">
+            <button type="button" class="btn btn-outline" onclick="ClinicMgr.closeAddModal()">İptal</button>
+            <button type="submit" class="btn btn-primary">💾 Kaydet</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="admin-modal-overlay" id="modal-confirm" style="display:none" onclick="if(event.target===this)ConfirmModal.close()">
+    <div class="admin-modal modal-sm">
+      <div class="modal-header">
+        <div class="modal-title" id="confirm-title">Onay</div>
+        <button class="modal-close" onclick="ConfirmModal.close()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" style="color:var(--c-text-2);line-height:1.6"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="ConfirmModal.close()">İptal</button>
+        <button class="btn btn-danger" id="confirm-ok-btn" onclick="ConfirmModal.confirm()">Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="admin-toast-container" aria-live="polite"></div>
+
+  <!-- ── Admin JS ───────────────────────────────────────────── -->
+  <script src="js/admin.js"></script>
+</body>
+</html>

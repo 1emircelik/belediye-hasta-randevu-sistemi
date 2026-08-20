@@ -1,0 +1,7 @@
+psycopg2-binary>=2.9.10        # Python 3.13 wheel mevcut
+python-dotenv>=1.0.1
+pydantic>=2.10.0               # pydantic-core 2.27+ → Python 3.13 wheel mevcut
+flask>=3.1.1
+flask-cors>=5.0.1
+bcrypt>=4.2.1
+pydantic[email]>=2.10.0        # EmailStr için zorunlu
